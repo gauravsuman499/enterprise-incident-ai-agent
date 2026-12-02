@@ -1,7 +1,4 @@
 from fastapi import FastAPI
-from workflows.langgraph_workflow import (
-    graph,
-)
 
 from api.schemas import (
     InvestigationRequest,
@@ -10,6 +7,9 @@ from api.schemas import (
 from models.investigation_state import (
     IncidentSeverity,
     InvestigationState,
+)
+from workflows.langgraph_workflow import (
+    graph,
 )
 
 app = FastAPI(
