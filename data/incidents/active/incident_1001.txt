@@ -1,0 +1,17 @@
+Incident ID: INC-1001
+
+Severity: P1
+
+Description:
+Users are reporting authentication failures after the latest production deployment.
+
+Observed Symptoms:
+- Login requests returning HTTP 500 errors
+- Significant increase in authentication latency
+- Customer complaints increasing
+
+Reported By:
+Monitoring System
+
+Status:
+Open

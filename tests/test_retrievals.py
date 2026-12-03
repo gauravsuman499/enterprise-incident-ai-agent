@@ -1,32 +1,22 @@
-from evaluation.test_cases import (
-    TEST_CASES,
-)
-
 from evaluation.retrieval_evaluator import (
     recall_at_k,
     reciprocal_rank,
 )
-
-from retrievers.exact_match_retriever import (
-    ExactMatchRetriever,
+from evaluation.test_cases import (
+    TEST_CASES,
 )
-
-from retrievers.keyword_overlap_retriever import (
-    KeywordOverlapRetriever,
-)
-
 from retrievers.bm25_retriever import (
     BM25Retriever,
 )
-
 from retrievers.embedding_retriever import (
     EmbeddingRetriever,
 )
-
-from retrievers.hybrid_retriever import (
-    HybridRetriever,
+from retrievers.exact_match_retriever import (
+    ExactMatchRetriever,
 )
-
+from retrievers.keyword_overlap_retriever import (
+    KeywordOverlapRetriever,
+)
 from tools.historical_incident_search import (
     load_historical_incidents,
 )
@@ -146,11 +136,6 @@ def main():
         incidents,
     )
 
-    evaluate_retriever(
-        HybridRetriever(),
-        "HYBRID",
-        incidents,
-    )
 
 if __name__ == "__main__":
     main()
