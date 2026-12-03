@@ -1,22 +1,7 @@
-from agents.llm_investigation_agent import (
-    llm_investigate,
-)
 from agents.recommendation_agent import (
     generate_recommendations,
 )
-from guardrails.confidence_guardrail import (
-    confidence_guardrail,
-)
-from guardrails.evidence_guardrail import (
-    evidence_guardrail,
-)
 from langgraph.graph import StateGraph
-from retrievers.bm25_retriever import (
-    BM25Retriever,
-)
-from tools.historical_incident_search import (
-    load_historical_incidents,
-)
 from tools.incident_reader import read_incident
 from tools.knowledge_base_search import (
     search_knowledge_base,
@@ -24,14 +9,25 @@ from tools.knowledge_base_search import (
 from tools.log_reader import read_logs
 from tools.metrics_reader import read_metrics
 from tools.runbook_reader import read_runbook
-from utils.workflow_tracer import (
-    trace_step,
-)
 
+from agents.llm_investigation_agent import (
+    llm_investigate,
+)
+from guardrails.confidence_guardrail import (
+    confidence_guardrail,
+)
+from guardrails.evidence_guardrail import (
+    evidence_guardrail,
+)
 from models.investigation_state import (
     IncidentSeverity,
     InvestigationState,
-    WorkflowStatus,
+)
+from retrievers.bm25_retriever import (
+    BM25Retriever,
+)
+from tools.historical_incident_search import (
+    load_historical_incidents,
 )
 
 # --------------------------------------------------
@@ -41,14 +37,6 @@ from models.investigation_state import (
 def collect_evidence_node(
     state: InvestigationState,
 ):
-
-    trace_step(
-        "collect_evidence"
-    )
-
-    state.workflow_status = (
-        WorkflowStatus.INVESTIGATING
-    )
 
     incident = read_incident(
         "data/incidents/active/incident_1001.txt"
@@ -68,20 +56,18 @@ def collect_evidence_node(
 
     state.incident_description = incident
 
-    state.log_findings.extend(
-        logs
-    )
+    state.log_findings.extend(logs)
 
-    state.metric_findings.extend(
-        metrics
-    )
+    state.metric_findings.extend(metrics)
 
-    state.runbook_findings.extend(
-        runbook
-    )
+    state.runbook_findings.extend(runbook)
 
     return state
 
+
+# --------------------------------------------------
+# Historical Search Node
+# --------------------------------------------------
 
 # --------------------------------------------------
 # Historical Search Node
@@ -91,8 +77,8 @@ def collect_historical_incidents_node(
     state: InvestigationState,
 ) -> InvestigationState:
 
-    trace_step(
-        "historical_search"
+    print(
+        "\n=== BM25 RETRIEVAL NODE ==="
     )
 
     incidents = (
@@ -100,6 +86,10 @@ def collect_historical_incidents_node(
     )
 
     retriever = BM25Retriever()
+
+    # ----------------------------------------
+    # Build Retrieval Query
+    # ----------------------------------------
 
     search_query_parts = []
 
@@ -139,6 +129,10 @@ def collect_historical_incidents_node(
 
     print(search_query)
 
+    # ----------------------------------------
+    # BM25 Retrieval
+    # ----------------------------------------
+
     historical_results = (
         retriever.retrieve(
             search_query,
@@ -159,14 +153,10 @@ def collect_historical_incidents_node(
 
     for incident in historical_results:
 
-        lines = incident.split(
-            "\n"
-        )
+        lines = incident.split("\n")
 
         summary += (
-            "\n".join(
-                lines[:6]
-            )
+            "\n".join(lines[:6])
             + "\n\n"
         )
 
@@ -185,34 +175,9 @@ def investigation_node(
     state: InvestigationState,
 ):
 
-    trace_step(
-        "investigation"
-    )
-
     return llm_investigate(
         state
     )
-
-
-# --------------------------------------------------
-# Human Review Node
-# --------------------------------------------------
-
-def human_review_node(
-    state: InvestigationState,
-):
-
-    trace_step(
-        "human_review"
-    )
-
-    state.validation_status = False
-
-    state.validation_notes += (
-        " Escalated to human review."
-    )
-
-    return state
 
 
 # --------------------------------------------------
@@ -222,10 +187,6 @@ def human_review_node(
 def knowledge_search_node(
     state: InvestigationState,
 ):
-
-    trace_step(
-        "knowledge_search"
-    )
 
     article = search_knowledge_base(
         state.root_cause_hypothesis
@@ -246,48 +207,9 @@ def recommendation_node(
     state: InvestigationState,
 ):
 
-    trace_step(
-        "recommendations"
-    )
-
-    state.workflow_status = (
-        WorkflowStatus.COMPLETED
-    )
-
     return generate_recommendations(
         state
     )
-
-
-# --------------------------------------------------
-# Routers
-# --------------------------------------------------
-
-def evidence_router(
-    state: InvestigationState,
-):
-
-    if (
-        state.evidence_validation_status
-    ):
-
-        return "investigate"
-
-    return "human_review"
-
-
-def confidence_router(
-    state: InvestigationState,
-):
-
-    if (
-        state.confidence_score
-        >= 0.70
-    ):
-
-        return "knowledge_search"
-
-    return "human_review"
 
 
 # --------------------------------------------------
@@ -308,24 +230,10 @@ workflow.add_node(
     collect_historical_incidents_node,
 )
 
-workflow.add_node(
-    "evidence_guardrail",
-    evidence_guardrail,
-)
 
 workflow.add_node(
     "investigate",
     investigation_node,
-)
-
-workflow.add_node(
-    "confidence_guardrail",
-    confidence_guardrail,
-)
-
-workflow.add_node(
-    "human_review",
-    human_review_node,
 )
 
 workflow.add_node(
@@ -338,6 +246,16 @@ workflow.add_node(
     recommendation_node,
 )
 
+workflow.add_node(
+    "confidence_guardrail",
+    confidence_guardrail,
+)
+
+workflow.add_node(
+    "evidence_guardrail",
+    evidence_guardrail,
+)
+
 workflow.set_entry_point(
     "collect_evidence"
 )
@@ -347,14 +265,10 @@ workflow.add_edge(
     "historical_search",
 )
 
+
 workflow.add_edge(
     "historical_search",
-    "evidence_guardrail",
-)
-
-workflow.add_conditional_edges(
-    "evidence_guardrail",
-    evidence_router,
+    "investigate",
 )
 
 workflow.add_edge(
@@ -362,18 +276,18 @@ workflow.add_edge(
     "confidence_guardrail",
 )
 
-workflow.add_conditional_edges(
+workflow.add_edge(
     "confidence_guardrail",
-    confidence_router,
+    "evidence_guardrail",
+)
+
+workflow.add_edge(
+    "evidence_guardrail",
+    "knowledge_search",
 )
 
 workflow.add_edge(
     "knowledge_search",
-    "recommendations",
-)
-
-workflow.add_edge(
-    "human_review",
     "recommendations",
 )
 

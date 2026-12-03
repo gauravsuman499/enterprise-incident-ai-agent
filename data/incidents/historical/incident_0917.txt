@@ -1,0 +1,10 @@
+Incident ID: INC-0917
+
+Root Cause:
+SSL certificate expired
+
+Resolution:
+Renewed certificate and restarted ingress controller.
+
+Outcome:
+Issue resolved.
