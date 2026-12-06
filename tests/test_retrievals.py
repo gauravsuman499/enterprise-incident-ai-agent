@@ -23,6 +23,10 @@ from retrievers.embedding_retriever import (
     EmbeddingRetriever,
 )
 
+from retrievers.hybrid_retriever import (
+    HybridRetriever,
+)
+
 from tools.historical_incident_search import (
     load_historical_incidents,
 )
@@ -142,6 +146,11 @@ def main():
         incidents,
     )
 
+    evaluate_retriever(
+        HybridRetriever(),
+        "HYBRID",
+        incidents,
+    )
 
 if __name__ == "__main__":
     main()
