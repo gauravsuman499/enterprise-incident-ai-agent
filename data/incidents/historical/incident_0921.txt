@@ -1,0 +1,10 @@
+Incident ID: INC-0921
+
+Root Cause:
+Load balancer misconfiguration
+
+Resolution:
+Corrected routing rules and health check configuration.
+
+Outcome:
+Issue resolved.

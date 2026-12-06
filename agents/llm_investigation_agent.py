@@ -1,9 +1,10 @@
 import requests
 
 from config.settings import (
-    OLLAMA_MODEL,
     OLLAMA_URL,
+    OLLAMA_MODEL,
 )
+
 from models.investigation_state import (
     InvestigationState,
 )
@@ -58,39 +59,68 @@ Explanation:
 
     result = response.json()["response"]
 
-    result = response.json()["response"]
-
     print("\n=== RAW LLM RESPONSE ===")
     print(result)
 
     state.investigation_summary = result
 
-    lines = [
-        line.strip()
-        for line in result.splitlines()
-        if line.strip()
-    ]
-
     root_cause = ""
     confidence = 0.95
 
-    for i, line in enumerate(lines):
+    lines = result.splitlines()
 
-        if line.lower() == "root cause:":
-            if i + 1 < len(lines):
-                root_cause = lines[i + 1]
+    for line in lines:
 
-        if line.lower() == "confidence:":
-            if i + 1 < len(lines):
+        line = line.strip()
+
+        if line.lower().startswith(
+            "root cause:"
+        ):
+            root_cause = (
+                line.split(
+                    ":",
+                    1,
+                )[1]
+                .strip()
+            )
+
+        elif line.lower().startswith(
+            "confidence:"
+        ):
+
+            confidence_text = (
+                line.split(
+                    ":",
+                    1,
+                )[1]
+                .strip()
+                .lower()
+            )
+
+            if confidence_text == "high":
+                confidence = 0.95
+
+            elif confidence_text == "medium":
+                confidence = 0.75
+
+            elif confidence_text == "low":
+                confidence = 0.50
+
+            else:
                 try:
                     confidence = (
-                        float(lines[i + 1]) / 100
+                        float(confidence_text)
                     )
                 except:
                     confidence = 0.95
 
-    state.root_cause_hypothesis = root_cause
-    state.confidence_score = confidence
+    state.root_cause_hypothesis = (
+        root_cause
+    )
+
+    state.confidence_score = (
+        confidence
+    )
 
     print("\nPARSED ROOT CAUSE:")
     print(root_cause)

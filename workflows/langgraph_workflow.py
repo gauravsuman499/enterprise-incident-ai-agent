@@ -20,17 +20,25 @@ from tools.knowledge_base_search import (
 )
 
 from tools.historical_incident_search import (
-    search_historical_incidents,
-)
-
-from agents.investigation_agent import (
-    investigate,
+    load_historical_incidents,
 )
 
 from agents.recommendation_agent import (
     generate_recommendations,
 )
 
+
+from guardrails.confidence_guardrail import (
+    confidence_guardrail,
+)
+
+from guardrails.evidence_guardrail import (
+    evidence_guardrail,
+)
+
+from retrievers.bm25_retriever import (
+    BM25Retriever,
+)
 
 # --------------------------------------------------
 # Evidence Collection Node
@@ -67,16 +75,88 @@ def collect_evidence_node(
     return state
 
 
+# --------------------------------------------------
+# Historical Search Node
+# --------------------------------------------------
+
+# --------------------------------------------------
+# Historical Search Node
+# --------------------------------------------------
+
 def collect_historical_incidents_node(
     state: InvestigationState,
 ) -> InvestigationState:
 
-    print("\n=== HISTORICAL SEARCH NODE ===")
+    print(
+        "\n=== BM25 RETRIEVAL NODE ==="
+    )
+
+    incidents = (
+        load_historical_incidents()
+    )
+
+    retriever = BM25Retriever()
+
+    # ----------------------------------------
+    # Build Retrieval Query
+    # ----------------------------------------
+
+    search_query_parts = []
+
+    for log in state.log_findings:
+
+        if (
+            "Connection pool exhausted"
+            in log
+        ):
+            search_query_parts.append(
+                "connection pool exhausted"
+            )
+
+        if (
+            "Database connection timeout"
+            in log
+        ):
+            search_query_parts.append(
+                "database connection timeout"
+            )
+
+        if (
+            "Authentication request failed"
+            in log
+        ):
+            search_query_parts.append(
+                "authentication failure"
+            )
+
+    search_query = " ".join(
+        search_query_parts
+    )
+
+    print(
+        "\nRetrieval Query:"
+    )
+
+    print(search_query)
+
+    # ----------------------------------------
+    # BM25 Retrieval
+    # ----------------------------------------
 
     historical_results = (
-        search_historical_incidents(
-            "connection pool"
+        retriever.retrieve(
+            search_query,
+            incidents,
         )
+    )
+
+    print(
+        "\nRetrieved:",
+        len(historical_results)
+    )
+
+    state.historical_incident_findings = (
+        historical_results
     )
 
     summary = ""
@@ -85,26 +165,17 @@ def collect_historical_incidents_node(
 
         lines = incident.split("\n")
 
-        summary += "\n".join(
-            lines[:6]
+        summary += (
+            "\n".join(lines[:6])
+            + "\n\n"
         )
 
-        summary += "\n\n"
-
-    print("Found:", len(historical_results))
-
-    state.historical_incident_findings.extend(
-        historical_results
-    )
-
-    state.historical_incident_summary = summary
-
-    print(
-        "State Historical Count:",
-        len(state.historical_incident_findings)
+    state.historical_incident_summary = (
+        summary
     )
 
     return state
+
 
 # --------------------------------------------------
 # Investigation Node
@@ -113,7 +184,10 @@ def collect_historical_incidents_node(
 def investigation_node(
     state: InvestigationState,
 ):
-    return llm_investigate(state)
+
+    return llm_investigate(
+        state
+    )
 
 
 # --------------------------------------------------
@@ -128,7 +202,9 @@ def knowledge_search_node(
         state.root_cause_hypothesis
     )
 
-    state.recommendation_rationale = article
+    state.recommendation_rationale = (
+        article
+    )
 
     return state
 
@@ -164,6 +240,7 @@ workflow.add_node(
     collect_historical_incidents_node,
 )
 
+
 workflow.add_node(
     "investigate",
     investigation_node,
@@ -179,6 +256,16 @@ workflow.add_node(
     recommendation_node,
 )
 
+workflow.add_node(
+    "confidence_guardrail",
+    confidence_guardrail,
+)
+
+workflow.add_node(
+    "evidence_guardrail",
+    evidence_guardrail,
+)
+
 workflow.set_entry_point(
     "collect_evidence"
 )
@@ -188,6 +275,7 @@ workflow.add_edge(
     "historical_search",
 )
 
+
 workflow.add_edge(
     "historical_search",
     "investigate",
@@ -195,6 +283,16 @@ workflow.add_edge(
 
 workflow.add_edge(
     "investigate",
+    "confidence_guardrail",
+)
+
+workflow.add_edge(
+    "confidence_guardrail",
+    "evidence_guardrail",
+)
+
+workflow.add_edge(
+    "evidence_guardrail",
     "knowledge_search",
 )
 
@@ -206,8 +304,5 @@ workflow.add_edge(
 workflow.set_finish_point(
     "recommendations"
 )
-
-print("NODES:")
-print(workflow.nodes)
 
 graph = workflow.compile()

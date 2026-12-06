@@ -1,0 +1,10 @@
+Incident ID: INC-0924
+
+Root Cause:
+Kubernetes pod crash loop
+
+Resolution:
+Fixed startup configuration and redeployed pods.
+
+Outcome:
+Issue resolved.

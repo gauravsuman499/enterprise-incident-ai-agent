@@ -1,25 +1,32 @@
 from pathlib import Path
 
 
-def search_historical_incidents(
-    query: str,
-):
+def load_historical_incidents():
 
-    results = []
+    incidents = []
 
     incident_folder = Path(
         "data/incidents/historical"
     )
 
-    print("Folder exists:", incident_folder.exists())
+    print(
+        "Folder exists:",
+        incident_folder.exists()
+    )
 
-    for file in incident_folder.glob("*.txt"):
+    for file in incident_folder.glob(
+        "*.txt"
+    ):
 
-        print("Reading:", file)
+        print(
+            "Reading:",
+            file
+        )
 
         content = file.read_text()
 
-        if query.lower() in content.lower():
-            results.append(content)
+        incidents.append(
+            content
+        )
 
-    return results
+    return incidents
