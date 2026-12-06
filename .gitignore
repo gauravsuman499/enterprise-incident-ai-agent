@@ -1,0 +1,25 @@
+# Virtual Environment
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment Variables
+.env
+
+# Mac Files
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VS Code Settings
+.vscode/
+
+# Local Git metadata backups
+.git.sha1-backup/
+.git.sha1-backup-2/
+
+# Logs
+*.log
