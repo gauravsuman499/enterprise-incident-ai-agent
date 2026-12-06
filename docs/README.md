@@ -265,6 +265,20 @@ This project is intended to deepen understanding of:
 
 ---
 
+## Enterprise Considerations
+
+The V1 implementation uses local files to simulate operational systems.
+
+The architecture intentionally separates data access behind tool interfaces to allow future replacement with enterprise integrations such as:
+
+- Splunk
+- Datadog
+- ServiceNow
+- Confluence
+- Elasticsearch
+
+This enables the workflow and agent layers to remain unchanged as data sources evolve.
+
 ## Disclaimer
 
 This repository is a learning and portfolio project intended to demonstrate enterprise AI architecture and agentic workflow concepts. It is not intended for production use without additional security, governance, observability, and operational controls.
