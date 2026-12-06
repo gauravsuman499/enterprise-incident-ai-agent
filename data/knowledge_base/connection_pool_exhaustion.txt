@@ -1,0 +1,27 @@
+Title: Connection Pool Exhaustion
+
+Problem Description:
+The application is unable to acquire new database connections because all available connections in the pool are in use.
+
+Common Symptoms:
+- Database connection timeout errors
+- Authentication failures
+- Increased application latency
+- Connection pool exhausted messages in logs
+
+Possible Causes:
+- Sudden traffic spike
+- Long-running database queries
+- Database performance degradation
+- Connection leak in application code
+
+Recommended Actions:
+1. Verify current database health and performance.
+2. Review active database connections.
+3. Increase connection pool size if necessary.
+4. Restart affected application services.
+5. Investigate potential connection leaks.
+
+References:
+Authentication Service Runbook
+Database Operations Runbook

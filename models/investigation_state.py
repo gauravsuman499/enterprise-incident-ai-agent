@@ -61,6 +61,8 @@ class InvestigationState(BaseModel):
 
     confidence_score: float = 0.0
 
+    investigation_summary: str = ""
+
     # ------------------------------------------------------------------
     # Decision Support
     # ------------------------------------------------------------------
