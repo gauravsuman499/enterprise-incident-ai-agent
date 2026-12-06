@@ -1,0 +1,17 @@
+Runbook: Authentication Service Timeout
+
+Symptoms:
+- Login failures
+- Increased latency
+- Database timeout errors
+
+Possible Causes:
+- Database outage
+- Connection pool exhaustion
+- Misconfigured deployment
+
+Recommended Actions:
+1. Verify database connectivity
+2. Check connection pool settings
+3. Roll back recent deployment if issue persists
+4. Restart authentication service
