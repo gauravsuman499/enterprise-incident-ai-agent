@@ -1,5 +1,6 @@
 from datetime import datetime
 from enum import Enum
+from typing import List
 
 from pydantic import BaseModel, Field
 
@@ -45,13 +46,14 @@ class InvestigationState(BaseModel):
     # Evidence Collected
     # ------------------------------------------------------------------
 
-    log_findings: list[str] = Field(default_factory=list)
+    log_findings: List[str] = Field(default_factory=list)
 
-    metric_findings: list[str] = Field(default_factory=list)
+    metric_findings: List[str] = Field(default_factory=list)
 
-    runbook_findings: list[str] = Field(default_factory=list)
+    runbook_findings: List[str] = Field(default_factory=list)
 
-    historical_incident_findings: list[str] = Field(default_factory=list)
+    historical_incident_findings: List[str] = Field(default_factory=list)
+    historical_incident_summary: str = ""
 
     # ------------------------------------------------------------------
     # Investigation Results
@@ -67,7 +69,7 @@ class InvestigationState(BaseModel):
     # Decision Support
     # ------------------------------------------------------------------
 
-    recommendations: list[str] = Field(default_factory=list)
+    recommendations: List[str] = Field(default_factory=list)
 
     recommendation_rationale: str = ""
 

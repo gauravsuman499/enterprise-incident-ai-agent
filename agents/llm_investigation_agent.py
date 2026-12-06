@@ -16,13 +16,13 @@ def llm_investigate(
     prompt = f"""
 You are a senior Site Reliability Engineer.
 
-Analyze the incident evidence and determine:
+Analyze all available evidence.
 
-1. Most likely root cause
-2. Confidence score between 0 and 1
-3. Brief explanation
+Give strong consideration to similar historical incidents.
+If historical incidents closely match the current incident,
+use them as supporting evidence in your root cause analysis.
 
-Incident:
+Current Incident:
 {state.incident_description}
 
 Logs:
@@ -33,6 +33,9 @@ Metrics:
 
 Runbook:
 {chr(10).join(state.runbook_findings)}
+
+Historical Incidents:
+{chr(10).join(state.historical_incident_findings)}
 
 Return ONLY:
 
@@ -55,10 +58,44 @@ Explanation:
 
     result = response.json()["response"]
 
+    result = response.json()["response"]
+
+    print("\n=== RAW LLM RESPONSE ===")
+    print(result)
+
     state.investigation_summary = result
 
-    state.root_cause_hypothesis = result
+    lines = [
+        line.strip()
+        for line in result.splitlines()
+        if line.strip()
+    ]
 
-    state.confidence_score = 0.95
+    root_cause = ""
+    confidence = 0.95
+
+    for i, line in enumerate(lines):
+
+        if line.lower() == "root cause:":
+            if i + 1 < len(lines):
+                root_cause = lines[i + 1]
+
+        if line.lower() == "confidence:":
+            if i + 1 < len(lines):
+                try:
+                    confidence = (
+                        float(lines[i + 1]) / 100
+                    )
+                except:
+                    confidence = 0.95
+
+    state.root_cause_hypothesis = root_cause
+    state.confidence_score = confidence
+
+    print("\nPARSED ROOT CAUSE:")
+    print(root_cause)
+
+    print("\nPARSED CONFIDENCE:")
+    print(confidence)
 
     return state

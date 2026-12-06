@@ -1,11 +1,14 @@
-from models.investigation_state import (
-    IncidentSeverity,
-    InvestigationState,
-)
 from workflows.langgraph_workflow import graph
+
+from models.investigation_state import (
+    InvestigationState,
+    IncidentSeverity,
+)
 
 
 def main():
+
+    print("TEST FILE EXECUTED")
 
     state = InvestigationState(
         incident_id="INC-1001",
@@ -13,6 +16,7 @@ def main():
         incident_severity=IncidentSeverity.P1,
     )
 
+    print(graph)
     result = graph.invoke(
         state
     )
@@ -21,8 +25,16 @@ def main():
     print(type(result))
     print(result)
 
+    print("\nHISTORICAL INCIDENTS")
+    print(result["historical_incident_findings"])
+
+    print("\nHISTORICAL SUMMARY")
+    print(
+        result["historical_incident_summary"]
+    )
+
     print("\nROOT CAUSE RAW")
-    print(result["root_cause_hypothesis"])
+    print(repr(result["root_cause_hypothesis"]))
 
     print("\nCONFIDENCE")
     print(result["confidence_score"])

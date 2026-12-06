@@ -1,0 +1,10 @@
+Incident ID: INC-0832
+
+Root Cause:
+Misconfigured deployment
+
+Resolution:
+Rolled back deployment and corrected application configuration.
+
+Outcome:
+Issue resolved.
