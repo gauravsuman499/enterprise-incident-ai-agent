@@ -1,3 +1,12 @@
+from models.investigation_state import (
+    InvestigationState,
+    IncidentSeverity,
+)
+
+from agents.historical_incident_agent import (
+    summarize_historical_incidents,
+)
+
 from tools.historical_incident_search import (
     search_historical_incidents,
 )
@@ -5,17 +14,27 @@ from tools.historical_incident_search import (
 
 def main():
 
-    results = (
+    state = InvestigationState(
+        incident_id="TEST-001",
+        incident_description="Test Incident",
+        incident_severity=IncidentSeverity.P3,
+    )
+
+    state.historical_incident_findings = (
         search_historical_incidents(
             "connection pool"
         )
     )
 
-    print("\nRESULTS\n")
+    state = summarize_historical_incidents(
+        state
+    )
 
-    for result in results:
-        print(result)
-        print("-" * 50)
+    print("\nSUMMARY\n")
+
+    print(
+        state.historical_incident_summary
+    )
 
 
 if __name__ == "__main__":
