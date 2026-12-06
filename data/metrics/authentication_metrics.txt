@@ -1,0 +1,13 @@
+Metric Summary
+
+Authentication Latency:
+Normal: 200 ms
+Current: 2400 ms
+
+Error Rate:
+Normal: 0.5%
+Current: 18%
+
+CPU Utilization:
+Normal: 45%
+Current: 92%
