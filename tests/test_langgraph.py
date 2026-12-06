@@ -16,34 +16,84 @@ def main():
         incident_severity=IncidentSeverity.P1,
     )
 
-    print(graph)
     result = graph.invoke(
         state
     )
 
+    print("\nFULL RESULT KEYS")
+    print(result.keys())
+
     print("\nDEBUG RESULT")
     print(type(result))
-    print(result)
 
     print("\nHISTORICAL INCIDENTS")
-    print(result["historical_incident_findings"])
+    print(
+        result[
+            "historical_incident_findings"
+        ]
+    )
 
     print("\nHISTORICAL SUMMARY")
     print(
-        result["historical_incident_summary"]
+        result[
+            "historical_incident_summary"
+        ]
     )
 
     print("\nROOT CAUSE RAW")
-    print(repr(result["root_cause_hypothesis"]))
+    print(
+        repr(
+            result[
+                "root_cause_hypothesis"
+            ]
+        )
+    )
 
     print("\nCONFIDENCE")
-    print(result["confidence_score"])
+    print(
+        result[
+            "confidence_score"
+        ]
+    )
+
+    print("\nVALIDATION STATUS")
+    print(
+        result[
+            "validation_status"
+        ]
+    )
+
+    print("\nVALIDATION NOTES")
+    print(
+        result[
+            "validation_notes"
+        ]
+    )
+
+    print("\nRECOMMENDATION RATIONALE")
+    print(
+        result[
+            "recommendation_rationale"
+        ]
+    )
 
     print("\nRECOMMENDATIONS RAW")
-    print(result["recommendations"])
+    print(
+        result[
+            "recommendations"
+        ]
+    )
 
-    for recommendation in result["recommendations"]:
-        print("-", recommendation)
+    print("\nRECOMMENDATIONS")
+
+    for recommendation in result[
+        "recommendations"
+    ]:
+
+        print(
+            "-",
+            recommendation,
+        )
 
 
 if __name__ == "__main__":
