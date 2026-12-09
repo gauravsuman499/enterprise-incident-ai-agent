@@ -13,260 +13,498 @@ The architecture is designed around the following principles:
 
 ---
 
-## High-Level Architecture
+## Architecture Evolution
 
-The system consists of the following major components:
+The architecture evolved through several design iterations.
 
-1. Incident Intake
-2. Guardrail Layer
-3. Investigation State
-4. Workflow Orchestrator
-5. Tools Layer
-6. Evidence Correlation Layer
-7. Investigation Agent
-8. Decision Support Agent
-9. Validation Layer
-10. Human Review Layer
-11. Final Investigation Report
+### Initial Approach
+
+The original design focused on:
+
+* Incident ingestion
+* Log retrieval
+* Root cause generation
+* Recommendation generation
+
+While functional, this approach lacked retrieval evaluation, validation controls, and governance mechanisms.
+
+### Challenges Identified
+
+During implementation several challenges emerged:
+
+* Retrieval quality significantly impacts investigation quality.
+* LLM-generated conclusions require validation.
+* Missing evidence can lead to unreliable recommendations.
+* Operational decisions should not be automated without oversight.
+* Investigation workflows need observability and traceability.
+
+### Final Design Decisions
+
+To address these challenges, the architecture was expanded to include:
+
+* BM25 Historical Retrieval
+* Retrieval Evaluation Framework
+* Evidence Guardrails
+* Confidence Guardrails
+* Human Review Routing
+* Workflow Tracing
+* API Layer
+* Gradio User Interface
 
 ---
 
+# High-Level Architecture
 
+The system consists of the following major components:
 
-## Architecture Diagram
-## Architecture Diagram
+1. Presentation Layer
+2. Incident Intake
+3. Investigation State
+4. Workflow Orchestrator
+5. Tools Layer
+6. Retrieval Layer
+7. Evidence Correlation Layer
+8. Investigation Agent
+9. Validation Layer
+10. Human Review Layer
+11. Recommendation Layer
+12. Final Investigation Report
+
+---
+
+# Architecture Diagram
 
 ```text
-┌───────────────────────────────────────────┐
-│              Incident Intake              │
-└─────────────────────┬─────────────────────┘
-                      │
-                      ▼
-┌───────────────────────────────────────────┐
-│              Guardrail Layer              │
-├───────────────────────────────────────────┤
-│ • PII Detection                           │
-│ • Prompt Injection Detection              │
-│ • Input Validation                        │
-└─────────────────────┬─────────────────────┘
-                      │
-                      ▼
-┌───────────────────────────────────────────┐
-│           Investigation State             │
-├───────────────────────────────────────────┤
-│ • Incident Details                        │
-│ • Findings                                │
-│ • Root Cause Hypotheses                   │
-│ • Confidence Scores                       │
-│ • Recommendations                         │
-└─────────────────────┬─────────────────────┘
-                      │
-                      ▼
-┌───────────────────────────────────────────┐
-│         Workflow Orchestrator             │
-│              (LangGraph)                  │
-└─────────────────────┬─────────────────────┘
+┌─────────────────────────────────────────────┐
+│                 Gradio UI                   │
+└─────────────────────┬───────────────────────┘
                       │
                       ▼
 
-      ┌─────────────────────────────────┐
-      │            Tools Layer          │
-      ├─────────────────────────────────┤
-      │ • Log Reader                    │
-      │ • Metrics Reader                │
-      │ • Historical Incident Search    │
-      │ • Runbook Search (RAG)          │
-      └─────────────────────────────────┘
+┌─────────────────────────────────────────────┐
+│                FastAPI Layer                │
+└─────────────────────┬───────────────────────┘
                       │
                       ▼
 
-┌───────────────────────────────────────────┐
-│          Investigation Agent              │
-├───────────────────────────────────────────┤
-│ • Analyze Evidence                        │
-│ • Correlate Findings                      │
-│ • Generate Root Cause Hypotheses          │
-│ • Confidence Assessment                   │
-└─────────────────────┬─────────────────────┘
+┌─────────────────────────────────────────────┐
+│               Incident Intake               │
+└─────────────────────┬───────────────────────┘
                       │
                       ▼
 
-┌───────────────────────────────────────────┐
-│         Decision Support Agent            │
-├───────────────────────────────────────────┤
-│ • Recommend Actions                       │
-│ • Prioritize Next Steps                   │
-│ • Explain Reasoning                       │
-└─────────────────────┬─────────────────────┘
+┌─────────────────────────────────────────────┐
+│             Investigation State             │
+├─────────────────────────────────────────────┤
+│ Incident Details                            │
+│ Evidence                                    │
+│ Historical Findings                         │
+│ Root Cause Hypothesis                       │
+│ Confidence Score                            │
+│ Recommendations                             │
+└─────────────────────┬───────────────────────┘
                       │
                       ▼
 
-┌───────────────────────────────────────────┐
-│             Validation Layer              │
-├───────────────────────────────────────────┤
-│ • Grounding Checks                        │
-│ • Confidence Threshold Checks             │
-│ • Output Validation                       │
-└─────────────────────┬─────────────────────┘
+┌─────────────────────────────────────────────┐
+│           LangGraph Workflow Engine         │
+└─────────────────────┬───────────────────────┘
                       │
                       ▼
 
-┌───────────────────────────────────────────┐
-│              Human Review                 │
-├───────────────────────────────────────────┤
-│ • Approve / Reject                        │
-│ • Reviewer Comments                       │
-└─────────────────────┬─────────────────────┘
+┌─────────────────────────────────────────────┐
+│                Tools Layer                  │
+├─────────────────────────────────────────────┤
+│ Incident Reader                             │
+│ Log Reader                                  │
+│ Metrics Reader                              │
+│ Historical Incident Loader                  │
+│ Runbook Reader                              │
+│ Knowledge Base Search                       │
+└─────────────────────┬───────────────────────┘
                       │
                       ▼
 
-┌───────────────────────────────────────────┐
-│       Final Investigation Report          │
-├───────────────────────────────────────────┤
-│ • Evidence Summary                        │
-│ • Root Cause Hypothesis                   │
-│ • Confidence Score                        │
-│ • Recommended Actions                     │
-└───────────────────────────────────────────┘
+┌─────────────────────────────────────────────┐
+│          Historical Retrieval Layer         │
+├─────────────────────────────────────────────┤
+│ BM25 Retriever                              │
+│ Top-K Historical Incidents                  │
+└─────────────────────┬───────────────────────┘
+                      │
+                      ▼
 
+┌─────────────────────────────────────────────┐
+│        Evidence Correlation Layer           │
+├─────────────────────────────────────────────┤
+│ Logs                                        │
+│ Metrics                                     │
+│ Runbooks                                    │
+│ Historical Incidents                        │
+│ Incident Context                            │
+└─────────────────────┬───────────────────────┘
+                      │
+                      ▼
 
-═══════════════════════════════════════════════
-            Cross-Cutting Concerns
-═══════════════════════════════════════════════
+┌─────────────────────────────────────────────┐
+│             Evidence Guardrail              │
+├─────────────────────────────────────────────┤
+│ Log Validation                              │
+│ Metrics Validation                          │
+│ Historical Evidence Validation              │
+└─────────────────────┬───────────────────────┘
+                      │
+                      ▼
 
-• Audit Logging
-• Observability Hooks
-• Evaluation Framework
+┌─────────────────────────────────────────────┐
+│            Investigation Agent              │
+├─────────────────────────────────────────────┤
+│ Evidence Correlation                        │
+│ Root Cause Generation                       │
+│ Confidence Assessment                       │
+└─────────────────────┬───────────────────────┘
+                      │
+                      ▼
+
+┌─────────────────────────────────────────────┐
+│            Confidence Guardrail             │
+├─────────────────────────────────────────────┤
+│ Confidence Threshold Checks                 │
+│ Escalation Rules                            │
+└─────────────────────┬───────────────────────┘
+                      │
+             ┌────────┴────────┐
+             │                 │
+             ▼                 ▼
+
+      Knowledge Search      Human Review
+
+             │                 │
+             └────────┬────────┘
+                      ▼
+
+┌─────────────────────────────────────────────┐
+│          Recommendation Agent               │
+├─────────────────────────────────────────────┤
+│ Deterministic Recommendations               │
+│ Recommendation Rationale                    │
+└─────────────────────┬───────────────────────┘
+                      │
+                      ▼
+
+┌─────────────────────────────────────────────┐
+│         Final Investigation Report          │
+└─────────────────────────────────────────────┘
 ```
 
+---
 
-## Component Responsibilities
+# Component Responsibilities
 
-### Incident Intake
+## Presentation Layer
 
-Receives the incident description, incident identifier, or user-provided context that initiates the investigation workflow.
+Provides user interaction capabilities.
 
-### Guardrail Layer
+### FastAPI
 
-Performs safety and validation checks before the investigation begins.
+Responsibilities:
 
-Responsibilities include:
+* REST API exposure
+* Workflow invocation
+* External integrations
 
-* PII detection
-* Prompt injection detection
-* Input validation
+### Gradio
 
-### Investigation State
+Responsibilities:
 
-Maintains shared workflow state throughout the investigation lifecycle.
+* Investigation interface
+* Result visualization
+* Root cause display
+* Recommendation display
 
-Examples include:
+---
+
+## Incident Intake
+
+Receives investigation requests and initializes workflow execution.
+
+Examples:
+
+* Incident ID
+* Incident Description
+* Severity Level
+
+---
+
+## Investigation State
+
+Maintains shared workflow state across all workflow nodes.
+
+Examples:
 
 * Incident details
 * Log findings
 * Metric findings
-* Historical incident findings
-* Runbook findings
+* Historical incidents
+* Runbook evidence
 * Root cause hypotheses
 * Confidence scores
 * Recommendations
+* Validation outcomes
 
-### Workflow Orchestrator
+---
 
-Coordinates workflow execution and manages information flow between components.
+## Workflow Orchestrator
 
-Responsibilities include:
+Implemented using LangGraph.
 
-* State management
+Responsibilities:
+
+* Node execution
 * Workflow routing
-* Execution sequencing
-* Human approval checkpoints
+* State propagation
+* Human review routing
 
-### Tools Layer
+---
 
-Provides access to operational data sources.
+## Tools Layer
 
-Initial tools include:
+Provides access to operational evidence sources.
 
+Current tools include:
+
+* Incident Reader
 * Log Reader
 * Metrics Reader
-* Historical Incident Search
-* Runbook Search
+* Runbook Reader
+* Historical Incident Loader
+* Knowledge Base Search
 
-Future enterprise integrations may include:
+---
+
+## Historical Retrieval Layer
+
+Provides historical incident retrieval capabilities.
+
+### Current Workflow Retrieval
+
+Uses BM25 retrieval to identify the most relevant historical incidents.
+
+Strengths:
+
+* Explainable
+* Fast
+* Strong lexical matching
+* Effective for operational terminology
+
+---
+
+## Retrieval Evaluation Framework
+
+The project includes a retrieval benchmarking framework.
+
+Evaluated approaches include:
+
+* Exact Match Retrieval
+* Keyword Overlap Retrieval
+* BM25 Retrieval
+* Embedding Retrieval
+* Hybrid Retrieval
+
+Metrics include:
+
+* Recall@K
+* Mean Reciprocal Rank (MRR)
+
+This enables objective comparison between retrieval approaches.
+
+---
+
+## Evidence Correlation Layer
+
+Aggregates evidence from multiple operational sources into a unified investigation context.
+
+Sources include:
+
+* Logs
+* Metrics
+* Runbooks
+* Historical Incidents
+
+Responsibilities:
+
+* Evidence aggregation
+* Context construction
+* Investigation preparation
+
+---
+
+## Evidence Guardrail
+
+Validates evidence quality before investigation begins.
+
+Checks include:
+
+* Log evidence available
+* Metrics evidence available
+* Historical incidents retrieved
+
+The guardrail records validation outcomes and evidence quality findings within the shared investigation state.
+
+Future versions may use evidence validation outcomes to dynamically route investigations for human review or additional evidence collection.
+
+---
+
+## Investigation Agent
+
+Performs reasoning over collected evidence.
+
+Responsibilities:
+
+* Evidence correlation
+* Historical incident comparison
+* Root cause generation
+* Confidence assessment
+
+---
+
+## Confidence Guardrail
+
+Validates confidence produced by the investigation agent.
+
+Checks include:
+
+* Confidence threshold evaluation
+* Escalation decisions
+
+Low-confidence investigations are routed to human review.
+
+---
+
+## Human Review Layer
+
+Provides governance and operational oversight.
+
+Human review is currently triggered when:
+
+* Confidence falls below the configured threshold
+
+The current implementation simulates human review using a dedicated workflow node.
+
+Future versions may expand routing conditions to include:
+
+* Evidence validation failures
+* Recommendation quality concerns
+* Governance policy requirements
+* Regulatory approval workflows
+
+This ensures final operational decisions remain under human control.
+
+---
+
+## Recommendation Agent
+
+Generates remediation recommendations.
+
+Current implementation uses deterministic decision rules based on:
+
+* Root Cause Hypothesis
+* Investigation Findings
+
+Outputs include:
+
+* Recommended Actions
+* Recommendation Rationale
+
+Future versions may incorporate knowledge-grounded recommendation generation.
+
+---
+
+## Final Investigation Report
+
+Produces structured investigation results containing:
+
+* Root Cause Hypothesis
+* Confidence Score
+* Evidence Summary
+* Historical Incident References
+* Recommended Actions
+
+---
+
+# Enterprise Integration Strategy
+
+The architecture intentionally separates workflow logic from data-access implementations.
+
+Current implementation uses local files to simulate enterprise systems.
+
+Future integrations may include:
 
 * Splunk
 * Datadog
 * ServiceNow
-* Confluence
 * Elasticsearch
+* Confluence
 
-### Evidence Correlation Layer
-
-Combines evidence collected from multiple sources into a unified investigation context.
-
-Responsibilities include:
-
-* Evidence aggregation
-* Signal correlation
-* Context construction
-
-### Investigation Agent
-
-Analyzes correlated evidence and generates root cause hypotheses.
-
-Responsibilities include:
-
-* Investigation reasoning
-* Hypothesis generation
-* Confidence assessment
-
-### Decision Support Agent
-
-Generates recommended next actions based on investigation findings.
-
-Responsibilities include:
-
-* Recommendation generation
-* Action prioritization
-* Explanation generation
-
-### Validation Layer
-
-Validates outputs before presenting them to users.
-
-Responsibilities include:
-
-* Recommendation validation
-* Confidence threshold checks
-* Grounding verification
-
-### Human Review Layer
-
-Ensures final operational decisions remain under human control.
-
-### Final Investigation Report
-
-Provides a structured summary containing:
-
-* Evidence collected
-* Findings
-* Root cause hypotheses
-* Confidence assessment
-* Recommended actions
+Because workflow nodes depend on abstract tool interfaces, enterprise integrations can be added without changing workflow logic.
 
 ---
 
-## Cross-Cutting Concerns
+## Workflow Observability
 
-### Audit Logging
+Workflow execution is traced at each stage.
 
-Records workflow execution and investigation activities for auditability and future analysis.
+Current tracing includes:
 
-### Observability
+* collect_evidence
+* historical_search
+* investigate
+* confidence_guardrail
+* knowledge_search
+* human_review
+* recommendations
 
-Captures workflow metrics and execution events to support monitoring and troubleshooting.
+Future observability integrations may include:
 
-### Evaluation Framework
+* LangSmith
+* OpenTelemetry
+* Datadog
+* Grafana
 
-Supports ongoing measurement of investigation quality, recommendation quality, and system performance.
+---
+
+# Cross-Cutting Concerns
+
+## Explainability
+
+The system provides:
+
+* Root Cause Reasoning
+* Confidence Scores
+* Recommendation Rationale
+
+---
+
+## Governance
+
+The system incorporates:
+
+* Evidence Validation
+* Confidence Validation
+* Human Review Checkpoints
+
+---
+
+## Evaluation
+
+Evaluation capabilities include:
+
+* Retrieval Benchmarking
+* Recall Measurement
+* Ranking Quality Assessment
+
+---
+
+## Auditability
+
+Workflow execution and validation outcomes can be logged for investigation traceability and future analysis.

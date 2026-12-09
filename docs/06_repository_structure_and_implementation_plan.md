@@ -1,265 +1,525 @@
-# Repository Structure and Implementation Plan
+# Repository Structure and Implementation Guide
 
 ## Design Objective
 
 The repository structure is organized around architectural responsibilities rather than technologies.
 
-Each folder represents a logical responsibility within the investigation workflow.
+Each folder represents a logical responsibility within the incident investigation workflow.
+
+This structure was intentionally designed to:
+
+* Separate reasoning from retrieval
+* Separate orchestration from implementation
+* Improve maintainability
+* Support future enterprise integrations
+* Enable independent evolution of components
+
+The repository mirrors the architecture described throughout the project documentation.
 
 ---
 
-## Repository Structure
+# Repository Structure
 
 ```text
 enterprise-ai-incident-agent/
 
 ├── agents/
-├── tools/
-├── workflows/
-├── models/
-├── guardrails/
-├── evaluation/
 ├── api/
-├── ui/
 ├── data/
-├── tests/
 ├── docs/
+├── evaluation/
+├── guardrails/
+├── models/
+├── retrievers/
+├── tests/
+├── tools/
+├── ui/
+├── utils/
+├── workflows/
+│
 ├── README.md
 └── requirements.txt
 ```
 
 ---
 
-## Folder Responsibilities
+# Architectural Mapping
 
-### agents/
+The repository is organized around the major architectural layers.
+
+```text
+Presentation Layer
+        │
+        ├── api/
+        └── ui/
+
+Workflow Layer
+        │
+        └── workflows/
+
+Reasoning Layer
+        │
+        └── agents/
+
+Retrieval Layer
+        │
+        └── retrievers/
+
+Validation Layer
+        │
+        └── guardrails/
+
+State Layer
+        │
+        └── models/
+
+Evidence Layer
+        │
+        └── tools/
+```
+
+---
+
+# Folder Responsibilities
+
+## agents/
 
 Contains reasoning components.
 
-Examples:
+Current implementations:
 
 * Investigation Agent
-* Decision Support Agent
+* Recommendation Agent
 
 Responsibilities:
 
-* Hypothesis generation
-* Root cause analysis
+* Root cause generation
+* Investigation reasoning
+* Confidence assessment
 * Recommendation generation
 
 ---
 
-### tools/
+## tools/
 
-Contains operational data access components.
+Contains evidence access and retrieval utilities.
 
-Examples:
+Current implementations:
 
+* Incident Reader
 * Log Reader
 * Metrics Reader
-* Historical Incident Search
-* Runbook Search
+* Runbook Reader
+* Historical Incident Loader
+* Knowledge Base Search
 
 Responsibilities:
 
-* Evidence retrieval
-* Data access
-* External system integration
+* Evidence collection
+* Knowledge retrieval
+* Data access abstraction
+
+The workflow interacts with tools rather than data sources directly.
+
+This design simplifies future enterprise integrations.
 
 ---
 
-### workflows/
+## retrievers/
 
-Contains workflow orchestration logic.
+Contains retrieval implementations.
 
-Examples:
+Current workflow implementation:
 
-* LangGraph workflow definitions
-* State transitions
-* Human approval checkpoints
+* BM25 Retriever
+
+Additional retrieval approaches used for evaluation and experimentation:
+
+* Exact Match Retriever
+* Keyword Overlap Retriever
+* Embedding Retriever
+* Hybrid Retriever
+
+Responsibilities:
+
+* Historical incident retrieval
+* Similarity search
+* Retrieval experimentation
+* Retrieval benchmarking
+
+---
+
+## workflows/
+
+Contains LangGraph orchestration logic.
+
+Current implementations:
+
+* Workflow definitions
+* Routing logic
+* Human review routing
+* Node execution flow
 
 Responsibilities:
 
 * Workflow execution
-* State management
-* Routing logic
+* State propagation
+* Conditional routing
+* Governance checkpoints
 
 ---
 
-### models/
+## models/
 
 Contains shared data models.
 
-Examples:
+Current implementations:
 
 * InvestigationState
-* InvestigationReport
-* Finding
+* WorkflowStatus
+* IncidentSeverity
 
 Responsibilities:
 
+* Shared workflow state
 * Data contracts
 * State schemas
-* Report schemas
+
+The InvestigationState acts as the central context object for workflow execution.
 
 ---
 
-### guardrails/
+## guardrails/
 
-Contains input and output validation logic.
+Contains validation and governance logic.
 
-Examples:
+Current implementations:
 
-* PII detection
-* Prompt injection checks
-* Validation rules
+* Evidence Guardrail
+* Confidence Guardrail
 
 Responsibilities:
 
-* Safety
-* Governance
-* Input validation
+* Evidence validation
+* Confidence validation
+* Governance support
+
+The guardrails record validation outcomes within the shared investigation state.
+
+Human review routing is performed by the workflow layer based on validation results.
 
 ---
 
-### evaluation/
+## evaluation/
 
-Contains evaluation datasets and metrics.
+Contains retrieval evaluation and benchmarking utilities.
 
-Examples:
+Current implementations:
 
-* Ground truth incidents
-* Benchmark cases
-* Evaluation scripts
+* Recall@K Evaluation
+* Mean Reciprocal Rank (MRR)
 
 Responsibilities:
 
+* Retrieval benchmarking
+* Performance comparison
 * Quality measurement
-* Regression testing
-* Performance tracking
+
+The evaluation framework enables objective comparison across retrieval approaches.
 
 ---
 
-### api/
+## api/
 
 Contains FastAPI services.
 
+Current implementations:
+
+* Investigation API
+* Request schemas
+* Response schemas
+
 Responsibilities:
 
-* API endpoints
-* Request handling
 * Workflow invocation
+* REST endpoints
+* External integration layer
+
+Example endpoint:
+
+```text
+POST /investigate
+```
 
 ---
 
-### ui/
+## ui/
 
-Contains user interfaces.
+Contains user-facing interfaces.
 
-Initial implementation:
+Current implementation:
 
 * Gradio
 
 Responsibilities:
 
 * Incident submission
-* Investigation review
-* Report visualization
+* Investigation visualization
+* Recommendation review
+
+The UI provides a lightweight demonstration interface for the workflow.
 
 ---
 
-### data/
+## utils/
 
-Contains local development data.
+Contains supporting utilities.
+
+Current implementations:
+
+* Workflow tracing
+
+Responsibilities:
+
+* Logging
+* Observability
+* Execution visibility
+
+---
+
+## data/
+
+Contains local simulation data.
 
 Examples:
 
-* Sample logs
-* Sample metrics
 * Sample incidents
-* Sample runbooks
+* Logs
+* Metrics
+* Runbooks
+* Knowledge base content
 
-Responsibilities:
+Purpose:
 
-* Local testing
+* Development
 * Demonstrations
-* Development support
+* Testing
+
+The data layer simulates enterprise operational systems while keeping the project zero-cost.
 
 ---
 
-### tests/
+## tests/
 
-Contains automated tests.
+Contains automated validation and workflow tests.
 
-Examples:
+Current implementations:
 
-* Unit tests
-* Workflow tests
-* Guardrail tests
+* LangGraph workflow tests
 
 Responsibilities:
 
-* Reliability
 * Regression prevention
+* Workflow validation
 * Quality assurance
 
+The testing layer can be expanded as additional retrieval, agent, and API capabilities are introduced.
+
 ---
 
-## Implementation Roadmap
+## docs/
 
-### Phase 1
+Contains architecture and design documentation.
+
+Examples:
+
+* Business problem
+* Solution approach
+* Architecture
+* Workflow design
+* Retrieval design
+
+Purpose:
+
+Document the evolution of the architecture and major design decisions.
+
+---
+
+# Why This Structure Was Chosen
+
+Several alternatives were considered.
+
+Examples:
+
+* Technology-based organization
+* Layer-based organization
+* Domain-based organization
+
+The final structure was chosen because it mirrors the architecture of the system.
+
+Benefits include:
+
+* Easier navigation
+* Better separation of concerns
+* Clear ownership boundaries
+* Improved maintainability
+
+---
+
+# Implementation Evolution
+
+The repository evolved through several stages.
+
+---
+
+## Phase 1
 
 Foundation
 
-* Repository setup
+Implemented:
+
+* Repository structure
 * Sample datasets
 * Shared data models
 
-### Phase 2
+---
 
-Tools
+## Phase 2
 
+Evidence Collection
+
+Implemented:
+
+* Incident Reader
 * Log Reader
 * Metrics Reader
-* Runbook Search
-* Historical Incident Search
+* Runbook Reader
+* Historical Incident Loader
 
-### Phase 3
+---
 
-Workflow
+## Phase 3
+
+Workflow Orchestration
+
+Implemented:
 
 * Investigation State
 * LangGraph workflow
-* Tool integration
+* State propagation
 
-### Phase 4
+---
 
-Agents
+## Phase 4
+
+Reasoning
+
+Implemented:
 
 * Investigation Agent
-* Decision Support Agent
+* Recommendation Agent
 
-### Phase 5
+---
 
-Guardrails
+## Phase 5
 
-* PII detection
-* Prompt injection checks
+Retrieval
 
-### Phase 6
+Implemented:
 
-User Experience
+* BM25 Retrieval
+* Retrieval evaluation framework
+
+Evaluated:
+
+* Exact Match Retrieval
+* Keyword Retrieval
+* Embedding Retrieval
+* Hybrid Retrieval
+
+---
+
+## Phase 6
+
+Governance
+
+Implemented:
+
+* Evidence Guardrail
+* Confidence Guardrail
+* Human Review Routing
+
+---
+
+## Phase 7
+
+Interfaces
+
+Implemented:
 
 * FastAPI
 * Gradio
 
-### Phase 7
+---
+
+## Phase 8
 
 Evaluation
 
-* Test cases
-* Investigation quality metrics
-* Recommendation quality metrics
+Implemented:
 
-```
-```
+* Recall@K
+* MRR
+* Retrieval benchmarking
+
+---
+
+# Future Expansion Areas
+
+Potential future additions include:
+
+## Enterprise Integrations
+
+* Splunk
+* Datadog
+* ServiceNow
+* Elasticsearch
+* Confluence
+
+---
+
+## Observability
+
+* LangSmith
+* OpenTelemetry
+* Grafana
+
+---
+
+## Governance
+
+* Approval workflows
+* Reviewer interfaces
+* Audit dashboards
+
+---
+
+## Retrieval
+
+* Vector databases
+* Metadata filtering
+* Reranking models
+
+---
+
+# Key Design Principle
+
+The repository structure is designed so that each architectural concern can evolve independently.
+
+Retrieval can improve without changing workflows.
+
+Workflows can evolve without changing APIs.
+
+Enterprise integrations can replace local files without changing agent logic.
+
+This separation enables the project to scale from a local learning implementation to an enterprise-ready architecture while preserving maintainability and clarity.
