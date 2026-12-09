@@ -1,0 +1,10 @@
+Incident ID: INC-0754
+
+Root Cause:
+Database connectivity issue
+
+Resolution:
+Restored database network route and restarted service.
+
+Outcome:
+Issue resolved.

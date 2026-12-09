@@ -1,0 +1,10 @@
+Incident ID: INC-0920
+
+Root Cause:
+Kafka consumer lag
+
+Resolution:
+Increased consumer count and rebalanced partitions.
+
+Outcome:
+Issue resolved.

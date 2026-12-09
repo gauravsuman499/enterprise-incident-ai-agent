@@ -1,0 +1,10 @@
+Incident ID: INC-0916
+
+Root Cause:
+DNS resolution failure
+
+Resolution:
+Updated DNS records and flushed resolver cache.
+
+Outcome:
+Issue resolved.

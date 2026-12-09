@@ -1,0 +1,27 @@
+Title: Database Connectivity Issue
+
+Problem Description:
+The application cannot establish communication with the database service.
+
+Common Symptoms:
+- Database timeout errors
+- Connection refused messages
+- Service unavailability
+- Authentication failures
+
+Possible Causes:
+- Database outage
+- Network interruption
+- Firewall changes
+- Recent infrastructure changes
+
+Recommended Actions:
+1. Verify database availability.
+2. Validate network connectivity.
+3. Review recent infrastructure changes.
+4. Check firewall and security rules.
+5. Escalate to database operations team.
+
+References:
+Database Incident Response Runbook
+Infrastructure Operations Runbook
