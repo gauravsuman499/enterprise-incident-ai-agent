@@ -2,49 +2,64 @@
 
 ## Overview
 
-Large enterprises operate hundreds of business-critical applications and services. When production incidents occur, engineers often spend significant time gathering information from logs, metrics, historical incidents, operational runbooks, and incident management systems before they can identify likely root causes and determine remediation actions.
+Large enterprises operate hundreds of business-critical applications and services. When production incidents occur, engineers often spend significant time gathering information from logs, metrics, historical incidents, operational runbooks, dashboards, and knowledge repositories before they can identify likely root causes and determine remediation actions.
 
-This project explores how an AI-powered Incident Investigation Copilot can assist engineers throughout the investigation lifecycle by automating evidence gathering, investigation reasoning, recommendation generation, and human-reviewed decision support.
+This project explores how an AI-powered Incident Investigation Copilot can assist engineers throughout the investigation lifecycle by automating evidence gathering, retrieval, investigation reasoning, recommendation generation, validation, and human-reviewed decision support.
 
-The solution is intentionally designed as a workflow-oriented agentic AI system that combines:
+The solution is intentionally designed as a workflow-oriented AI system that combines:
 
-* Tool Calling
-* Retrieval-Augmented Generation (RAG)
+* Agentic AI
 * Workflow Orchestration
+* Tool Calling
+* Retrieval Systems
 * Shared State Management
-* Human-in-the-Loop Decision Making
-* Basic AI Guardrails
+* Human-in-the-Loop Governance
+* Responsible AI Guardrails
 
-The objective is not to automate operational decisions but to accelerate investigation workflows while keeping humans responsible for final actions.
+The objective is not to automate operational decisions.
+
+The objective is to accelerate incident investigations while maintaining transparency, explainability, and human oversight.
 
 ---
 
-## Why This Project?
+# Why This Project?
 
-Many AI projects focus on chatbots and generic question-answering systems.
+Many AI projects focus on:
+
+* Chatbots
+* Question Answering
+* Generic RAG Systems
 
 This project focuses on a realistic enterprise operational problem:
 
 > How can AI assist engineers during incident investigations without removing human oversight?
 
-The goal is to demonstrate practical AI engineering concepts including workflow design, tool integration, reasoning systems, state management, and enterprise architecture.
+The project demonstrates practical AI engineering concepts including:
+
+* Workflow design
+* Retrieval systems
+* State management
+* Agent design
+* Validation frameworks
+* Human review workflows
+* Enterprise architecture thinking
 
 ---
 
-## Business Problem
+# Business Problem
 
 A typical production incident investigation requires engineers to:
 
 1. Review incident details.
 2. Search application and infrastructure logs.
 3. Analyze operational metrics.
-4. Review historical incidents.
-5. Search operational runbooks.
-6. Correlate findings across multiple systems.
+4. Search historical incidents.
+5. Search runbooks and knowledge bases.
+6. Correlate findings across systems.
 7. Generate root cause hypotheses.
-8. Determine potential remediation actions.
+8. Determine remediation actions.
 
-These activities are often performed manually across multiple disconnected tools, leading to:
+These activities are often performed manually across multiple disconnected systems, leading to:
 
 * Increased Mean Time To Resolution (MTTR)
 * Investigation inconsistency
@@ -54,141 +69,241 @@ These activities are often performed manually across multiple disconnected tools
 
 ---
 
-## Architecture Decisions
+# Solution Approach
 
-Several alternative approaches were evaluated before selecting the final architecture.
-
-### Alternatives Considered
-
-* Manual investigation workflows
-* Rule-based automation
-* Classification-based triage systems
-* RAG-only assistants
-* Single-agent systems
-
-### Why Not Classification?
-
-Classification can categorize incidents but cannot perform investigation, evidence correlation, root cause analysis, or recommendation generation.
-
-### Why Not RAG Alone?
-
-RAG is useful for retrieving runbooks and historical knowledge but cannot independently analyze operational signals such as logs and metrics.
-
-### Why Tools Instead of More Agents?
-
-Data retrieval activities such as log access, metric retrieval, and runbook search are deterministic operations and were implemented as tools rather than agents.
-
-### Why Only Two Agents?
-
-The architecture intentionally limits reasoning responsibilities to:
-
-* Investigation Agent
-* Decision Support Agent
-
-This reduces orchestration complexity while maintaining clear separation of responsibilities.
-
-### Why Human-in-the-Loop?
-
-Production remediation actions can impact business-critical systems. Final operational decisions remain under human control to improve safety, governance, and accountability.
-
----
-
-## High-Level Architecture
+The project implements a workflow-oriented incident investigation system.
 
 ```text
 Incident Intake
         ↓
 
-Guardrail Layer
+Evidence Collection
         ↓
 
-Investigation State
+Historical Retrieval
         ↓
 
-Orchestrator (LangGraph)
+Evidence Validation
         ↓
 
-Tools Layer
-  • Log Reader
-  • Metrics Reader
-  • Historical Incident Search
-  • Runbook Search (RAG)
-
+Investigation
         ↓
 
-Investigation Agent
+Confidence Validation
         ↓
 
-Decision Support Agent
+Knowledge Retrieval
         ↓
 
-Validation Layer
+Recommendations
         ↓
 
 Human Review
+```
+
+The workflow mirrors how real-world enterprise investigations are typically performed.
+
+---
+
+# Core Architectural Decisions
+
+## Why Not Classification?
+
+Classification models can categorize incidents but cannot perform investigation, evidence correlation, root cause analysis, or recommendation generation.
+
+---
+
+## Why Not RAG Alone?
+
+RAG is valuable for retrieving operational knowledge but cannot independently analyze logs, metrics, and operational signals.
+
+---
+
+## Why Workflow-Oriented AI?
+
+Incident investigations are naturally multi-step processes.
+
+A workflow-oriented architecture provides:
+
+* Better explainability
+* Better governance
+* Better observability
+* Human review checkpoints
+* Clear separation of responsibilities
+
+---
+
+## Why Human-in-the-Loop?
+
+Operational actions can impact production systems.
+
+Final operational decisions remain under human control to improve:
+
+* Safety
+* Governance
+* Accountability
+
+---
+
+# Solution Approach
+
+The project implements a workflow-oriented incident investigation system.
+
+```text
+Incident Intake
         ↓
 
-Final Investigation Report
+Evidence Collection
+        ↓
+
+Historical Retrieval (BM25)
+        ↓
+
+Evidence Guardrail
+        ↓
+
+LLM Investigation Agent
+        ↓
+
+Confidence Guardrail
+        ↓
+
+        ├── Confidence >= 0.70
+        │       ↓
+        │  Knowledge Base Search
+        │       ↓
+        │ Recommendation Agent
+        │
+        └── Confidence < 0.70
+                ↓
+           Human Review
+                ↓
+        Recommendation Agent
 ```
+
+The workflow mirrors how real-world enterprise investigations are typically performed while incorporating validation checkpoints and conditional human review routing.
 
 Detailed architecture documentation is available in the `docs/` directory.
 
 ---
 
-## Core Concepts Demonstrated
+# Core Concepts Demonstrated
 
-### Agentic AI
+## Agentic AI
 
 Specialized reasoning components with clearly defined responsibilities.
 
-### Workflow Orchestration
+---
+
+## Workflow Orchestration
 
 Multi-step investigation workflows coordinated using LangGraph.
 
-### Shared State Management
+---
+
+## Shared State Management
 
 Investigation context is maintained throughout workflow execution.
 
-### Tool Calling
+---
 
-Agents interact with operational data sources through tools.
+## Retrieval Systems
 
-### Retrieval-Augmented Generation (RAG)
+Multiple retrieval strategies have been implemented and evaluated.
 
-Runbooks and historical knowledge are retrieved to support investigations.
+Current workflow retrieval:
 
-### Human-in-the-Loop Systems
+* BM25 Retrieval
 
-Recommendations require human review before operational decisions are made.
+Evaluated approaches:
 
-### AI Guardrails
-
-Basic safety and validation mechanisms are incorporated into the workflow.
+* Exact Match Retrieval
+* Keyword Overlap Retrieval
+* Embedding Retrieval
+* Hybrid Retrieval
 
 ---
 
-## Technology Stack
+## Retrieval Evaluation
 
-### AI & Orchestration
+The project includes objective retrieval benchmarking.
+
+Metrics:
+
+* Recall@K
+* Mean Reciprocal Rank (MRR)
+
+---
+
+## Human-in-the-Loop Systems
+
+Low-confidence investigations can be routed to a human review path before recommendations are generated.
+
+This allows the workflow to incorporate human oversight when confidence thresholds are not met while still enabling efficient automation for high-confidence investigations.
+
+Current routing logic:
+
+```text
+Confidence Guardrail
+        │
+        ├── Confidence >= 0.70
+        │       ↓
+        │  Knowledge Base Search
+        │       ↓
+        │ Recommendation Agent
+        │
+        └── Confidence < 0.70
+                ↓
+           Human Review
+                ↓
+        Recommendation Agent
+```
+
+---
+
+## Responsible AI
+
+The workflow incorporates:
+
+* Evidence validation
+* Confidence validation
+* Human review routing
+
+to improve reliability and governance.
+
+---
+
+# Technology Stack
+
+## AI & Orchestration
 
 * LangGraph
 * Ollama
 * Qwen 3 / Llama 3.1
 
-### Retrieval
+---
 
-* FAISS
+## Retrieval
+
+* rank-bm25
 * Sentence Transformers
+* FAISS
 
-### Backend
+---
+
+## Backend
 
 * FastAPI
 
-### User Interface
+---
+
+## User Interface
 
 * Gradio
 
-### Development
+---
+
+## Development
 
 * Python
 * Git
@@ -196,89 +311,210 @@ Basic safety and validation mechanisms are incorporated into the workflow.
 
 ---
 
-## Repository Structure
+# Repository Structure
 
 ```text
 enterprise-ai-incident-agent/
 
-├── docs/
 ├── agents/
-├── tools/
-├── workflows/
-├── models/
-├── guardrails/
-├── evaluation/
 ├── api/
-├── ui/
 ├── data/
+├── docs/
+├── evaluation/
+├── guardrails/
+├── models/
+├── retrievers/
 ├── tests/
-└── README.md
+├── tools/
+├── ui/
+├── utils/
+├── workflows/
+
+├── README.md
+└── requirements.txt
 ```
 
 ---
 
-## Current Status
+# Current Implementation Status
 
-### Completed
+## End-to-End Workflow
 
-* Business problem definition
-* Solution evaluation
-* Architecture design
-* Workflow design
-* State model design
-* Repository design
-* V1 scope definition
+The current implementation executes the following investigation workflow:
 
-### In Progress
+```text
+Incident Intake
+        ↓
 
-* Investigation state model
-* Tool layer implementation
-* LangGraph workflow
-* Agent implementation
+Evidence Collection
+    • Incident Reader
+    • Log Reader
+    • Metrics Reader
+    • Runbook Reader
+
+        ↓
+
+BM25 Historical Retrieval
+
+        ↓
+
+Evidence Guardrail
+
+        ↓
+
+LLM Investigation Agent
+    • Root Cause Analysis
+    • Confidence Assessment
+
+        ↓
+
+Confidence Guardrail
+
+        ↓
+
+Knowledge Base Search
+
+        ↓
+
+Recommendation Agent
+
+        ↓
+
+Final Investigation Report
+```
+
+Low-confidence investigations can be routed to a human review path before recommendations are generated.
 
 ---
 
-## Learning Objectives
+## Completed
 
-This project is intended to deepen understanding of:
+### Workflow
+
+* LangGraph orchestration
+* Conditional routing
+* Human review routing
+
+### State Management
+
+* InvestigationState
+* Workflow metadata
+* Validation tracking
+
+### Workflow Retrieval
+
+* BM25 Retrieval
+
+### Retrieval Evaluation
+
+* Exact Match Retrieval
+* Keyword Overlap Retrieval
+* Embedding Retrieval
+* Hybrid Retrieval
+
+### Evaluation
+
+* Recall@K
+* Mean Reciprocal Rank (MRR)
+
+### Agents
+
+* Investigation Agent
+* Recommendation Agent
+
+### Guardrails
+
+* Evidence Guardrail
+* Confidence Guardrail
+
+### Interfaces
+
+* FastAPI
+* Gradio
+
+---
+
+# Learning Outcomes
+
+This project was designed to deepen practical understanding of:
 
 * Agentic AI
-* Workflow orchestration
-* Tool calling
 * LangGraph
-* RAG systems
-* State management
-* Human-in-the-loop systems
-* Enterprise AI architecture
+* Retrieval Systems
+* Workflow Orchestration
+* State Management
+* Human-in-the-Loop Design
+* Responsible AI
+* Enterprise AI Architecture
 
 ---
 
-## Future Enhancements
+# Future Enhancements
 
-* Evaluation framework
-* Benchmark datasets
-* Workflow observability
+Potential future improvements include:
+
+## Enterprise Integrations
+
+* Splunk
+* Datadog
+* ServiceNow
+* Elasticsearch
+* Confluence
+
+---
+
+## Observability
+
+* LangSmith
+* OpenTelemetry
+* Grafana
+
+---
+
+## Retrieval
+
+* Metadata filtering
+* Reranking models
+* Vector databases
+
+---
+
+## Governance
+
+* Approval workflows
 * Audit dashboards
-* Enterprise integrations
-* Additional reasoning agents
-* Risk assessment capabilities
+* Reviewer interfaces
 
 ---
 
-## Enterprise Considerations
+## Advanced Reasoning
 
-The V1 implementation uses local files to simulate operational systems.
+* Risk Assessment Agent
+* Change Impact Analysis Agent
+* Incident Prioritization Agent
 
-The architecture intentionally separates data access behind tool interfaces to allow future replacement with enterprise integrations such as:
+---
 
-- Splunk
-- Datadog
-- ServiceNow
-- Confluence
-- Elasticsearch
+# Enterprise Considerations
 
-This enables the workflow and agent layers to remain unchanged as data sources evolve.
+The current implementation uses local files to simulate enterprise operational systems.
 
-## Disclaimer
+The architecture intentionally separates workflow logic from data-access implementations.
 
-This repository is a learning and portfolio project intended to demonstrate enterprise AI architecture and agentic workflow concepts. It is not intended for production use without additional security, governance, observability, and operational controls.
+This allows enterprise systems such as:
+
+* Splunk
+* Datadog
+* ServiceNow
+* Elasticsearch
+* Confluence
+
+to be integrated in the future without changing workflow orchestration logic.
+
+---
+
+# Disclaimer
+
+This repository is a learning and portfolio project intended to demonstrate enterprise AI architecture, retrieval systems, workflow orchestration, and responsible AI concepts.
+
+It is not intended for production use without additional security, governance, observability, scalability, and operational controls.

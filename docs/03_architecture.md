@@ -42,7 +42,7 @@ During implementation several challenges emerged:
 
 To address these challenges, the architecture was expanded to include:
 
-* Hybrid Retrieval (BM25 + Embeddings)
+* BM25 Historical Retrieval
 * Retrieval Evaluation Framework
 * Evidence Guardrails
 * Confidence Guardrails
@@ -63,11 +63,12 @@ The system consists of the following major components:
 4. Workflow Orchestrator
 5. Tools Layer
 6. Retrieval Layer
-7. Investigation Agent
-8. Validation Layer
-9. Human Review Layer
-10. Recommendation Layer
-11. Final Investigation Report
+7. Evidence Correlation Layer
+8. Investigation Agent
+9. Validation Layer
+10. Human Review Layer
+11. Recommendation Layer
+12. Final Investigation Report
 
 ---
 
@@ -125,12 +126,22 @@ The system consists of the following major components:
                       ▼
 
 ┌─────────────────────────────────────────────┐
-│             Retrieval Layer                 │
+│          Historical Retrieval Layer         │
 ├─────────────────────────────────────────────┤
 │ BM25 Retriever                              │
-│ Embedding Retriever                         │
-│ Hybrid Retriever                            │
-│ Retrieval Evaluation Framework              │
+│ Top-K Historical Incidents                  │
+└─────────────────────┬───────────────────────┘
+                      │
+                      ▼
+
+┌─────────────────────────────────────────────┐
+│        Evidence Correlation Layer           │
+├─────────────────────────────────────────────┤
+│ Logs                                        │
+│ Metrics                                     │
+│ Runbooks                                    │
+│ Historical Incidents                        │
+│ Incident Context                            │
 └─────────────────────┬───────────────────────┘
                       │
                       ▼
@@ -175,7 +186,7 @@ The system consists of the following major components:
 ┌─────────────────────────────────────────────┐
 │          Recommendation Agent               │
 ├─────────────────────────────────────────────┤
-│ Action Recommendations                      │
+│ Deterministic Recommendations               │
 │ Recommendation Rationale                    │
 └─────────────────────┬───────────────────────┘
                       │
@@ -220,8 +231,8 @@ Receives investigation requests and initializes workflow execution.
 Examples:
 
 * Incident ID
-* Incident description
-* Severity level
+* Incident Description
+* Severity Level
 
 ---
 
@@ -271,38 +282,20 @@ Current tools include:
 
 ---
 
-## Retrieval Layer
+## Historical Retrieval Layer
 
 Provides historical incident retrieval capabilities.
 
-### BM25 Retrieval
+### Current Workflow Retrieval
 
-Used for keyword and exact-match retrieval.
+Uses BM25 retrieval to identify the most relevant historical incidents.
 
 Strengths:
 
-* Fast
 * Explainable
+* Fast
+* Strong lexical matching
 * Effective for operational terminology
-
-### Embedding Retrieval
-
-Uses semantic similarity to identify related incidents.
-
-Strengths:
-
-* Captures meaning
-* Handles vocabulary mismatch
-
-### Hybrid Retrieval
-
-Combines BM25 and embedding retrieval.
-
-Benefits:
-
-* Improved recall
-* Improved ranking quality
-* Better robustness
 
 ---
 
@@ -310,16 +303,39 @@ Benefits:
 
 The project includes a retrieval benchmarking framework.
 
+Evaluated approaches include:
+
+* Exact Match Retrieval
+* Keyword Overlap Retrieval
+* BM25 Retrieval
+* Embedding Retrieval
+* Hybrid Retrieval
+
 Metrics include:
 
 * Recall@K
 * Mean Reciprocal Rank (MRR)
 
-This enables objective comparison between:
+This enables objective comparison between retrieval approaches.
 
-* BM25 Retrieval
-* Embedding Retrieval
-* Hybrid Retrieval
+---
+
+## Evidence Correlation Layer
+
+Aggregates evidence from multiple operational sources into a unified investigation context.
+
+Sources include:
+
+* Logs
+* Metrics
+* Runbooks
+* Historical Incidents
+
+Responsibilities:
+
+* Evidence aggregation
+* Context construction
+* Investigation preparation
 
 ---
 
@@ -333,9 +349,9 @@ Checks include:
 * Metrics evidence available
 * Historical incidents retrieved
 
-If validation fails:
+The guardrail records validation outcomes and evidence quality findings within the shared investigation state.
 
-* Workflow escalates to human review before recommendations are generated.
+Future versions may use evidence validation outcomes to dynamically route investigations for human review or additional evidence collection.
 
 ---
 
@@ -369,19 +385,18 @@ Low-confidence investigations are routed to human review.
 
 Provides governance and operational oversight.
 
-Human review is triggered when:
+Human review is currently triggered when:
 
-* Evidence validation fails
-* Confidence falls below threshold
+* Confidence falls below the configured threshold
 
 The current implementation simulates human review using a dedicated workflow node.
 
-Future versions may integrate:
+Future versions may expand routing conditions to include:
 
-* Approval interfaces
-* ServiceNow workflows
-* Slack approvals
-* Ticket-based review processes
+* Evidence validation failures
+* Recommendation quality concerns
+* Governance policy requirements
+* Regulatory approval workflows
 
 This ensures final operational decisions remain under human control.
 
@@ -391,17 +406,17 @@ This ensures final operational decisions remain under human control.
 
 Generates remediation recommendations.
 
-Responsibilities:
+Current implementation uses deterministic decision rules based on:
 
-* Action generation
-* Prioritization
-* Recommendation rationale
+* Root Cause Hypothesis
+* Investigation Findings
 
-Recommendations are grounded in:
+Outputs include:
 
-* Historical incidents
-* Knowledge base content
-* Investigation findings
+* Recommended Actions
+* Recommendation Rationale
+
+Future versions may incorporate knowledge-grounded recommendation generation.
 
 ---
 
@@ -409,11 +424,11 @@ Recommendations are grounded in:
 
 Produces structured investigation results containing:
 
-* Root cause hypothesis
-* Confidence score
-* Evidence summary
-* Historical incident references
-* Recommended actions
+* Root Cause Hypothesis
+* Confidence Score
+* Evidence Summary
+* Historical Incident References
+* Recommended Actions
 
 ---
 
@@ -435,7 +450,7 @@ Because workflow nodes depend on abstract tool interfaces, enterprise integratio
 
 ---
 
-# Workflow Observability
+## Workflow Observability
 
 Workflow execution is traced at each stage.
 
@@ -446,6 +461,7 @@ Current tracing includes:
 * investigate
 * confidence_guardrail
 * knowledge_search
+* human_review
 * recommendations
 
 Future observability integrations may include:
@@ -463,9 +479,9 @@ Future observability integrations may include:
 
 The system provides:
 
-* Root cause reasoning
-* Confidence scores
-* Recommendation rationale
+* Root Cause Reasoning
+* Confidence Scores
+* Recommendation Rationale
 
 ---
 
@@ -473,9 +489,9 @@ The system provides:
 
 The system incorporates:
 
-* Evidence validation
-* Confidence validation
-* Human review checkpoints
+* Evidence Validation
+* Confidence Validation
+* Human Review Checkpoints
 
 ---
 
@@ -483,9 +499,9 @@ The system incorporates:
 
 Evaluation capabilities include:
 
-* Retrieval benchmarking
-* Recall measurement
-* Ranking quality assessment
+* Retrieval Benchmarking
+* Recall Measurement
+* Ranking Quality Assessment
 
 ---
 
