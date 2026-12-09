@@ -8,7 +8,17 @@ from models.investigation_state import (
 
 def main():
 
-    print("TEST FILE EXECUTED")
+    print(
+        "\n================================="
+    )
+
+    print(
+        " INCIDENT INVESTIGATION TEST "
+    )
+
+    print(
+        "=================================\n"
+    )
 
     state = InvestigationState(
         incident_id="INC-1001",
@@ -20,33 +30,15 @@ def main():
         state
     )
 
-    print("\nFULL RESULT KEYS")
-    print(result.keys())
+    # --------------------------------------------------
+    # Investigation Results
+    # --------------------------------------------------
 
-    print("\nDEBUG RESULT")
-    print(type(result))
-
-    print("\nHISTORICAL INCIDENTS")
+    print("\nROOT CAUSE")
     print(
         result[
-            "historical_incident_findings"
+            "root_cause_hypothesis"
         ]
-    )
-
-    print("\nHISTORICAL SUMMARY")
-    print(
-        result[
-            "historical_incident_summary"
-        ]
-    )
-
-    print("\nROOT CAUSE RAW")
-    print(
-        repr(
-            result[
-                "root_cause_hypothesis"
-            ]
-        )
     )
 
     print("\nCONFIDENCE")
@@ -56,35 +48,121 @@ def main():
         ]
     )
 
-    print("\nVALIDATION STATUS")
+    # --------------------------------------------------
+    # Evidence Validation
+    # --------------------------------------------------
+
+    print(
+        "\nEVIDENCE VALIDATION STATUS"
+    )
+
+    print(
+        result[
+            "evidence_validation_status"
+        ]
+    )
+
+    print(
+        "\nEVIDENCE VALIDATION NOTES"
+    )
+
+    print(
+        result[
+            "evidence_validation_notes"
+        ]
+    )
+
+    # --------------------------------------------------
+    # Confidence Validation
+    # --------------------------------------------------
+
+    print(
+        "\nCONFIDENCE VALIDATION STATUS"
+    )
+
+    print(
+        result[
+            "confidence_validation_status"
+        ]
+    )
+
+    print(
+        "\nCONFIDENCE VALIDATION NOTES"
+    )
+
+    print(
+        result[
+            "confidence_validation_notes"
+        ]
+    )
+
+    # --------------------------------------------------
+    # Overall Validation
+    # --------------------------------------------------
+
+    print(
+        "\nOVERALL VALIDATION STATUS"
+    )
+
     print(
         result[
             "validation_status"
         ]
     )
 
-    print("\nVALIDATION NOTES")
+    print(
+        "\nOVERALL VALIDATION NOTES"
+    )
+
     print(
         result[
             "validation_notes"
         ]
     )
 
-    print("\nRECOMMENDATION RATIONALE")
+    # --------------------------------------------------
+    # Historical Incidents
+    # --------------------------------------------------
+
+    print(
+        "\nHISTORICAL INCIDENT COUNT"
+    )
+
+    print(
+        len(
+            result[
+                "historical_incident_findings"
+            ]
+        )
+    )
+
+    print(
+        "\nHISTORICAL INCIDENT SUMMARY"
+    )
+
+    print(
+        result[
+            "historical_incident_summary"
+        ]
+    )
+
+    # --------------------------------------------------
+    # Recommendations
+    # --------------------------------------------------
+
+    print(
+        "\nRECOMMENDATION RATIONALE"
+    )
+
     print(
         result[
             "recommendation_rationale"
         ]
     )
 
-    print("\nRECOMMENDATIONS RAW")
     print(
-        result[
-            "recommendations"
-        ]
+        "\nRECOMMENDATIONS"
     )
-
-    print("\nRECOMMENDATIONS")
 
     for recommendation in result[
         "recommendations"
@@ -94,6 +172,18 @@ def main():
             "-",
             recommendation,
         )
+
+    print(
+        "\n================================="
+    )
+
+    print(
+        " WORKFLOW COMPLETED "
+    )
+
+    print(
+        "=================================\n"
+    )
 
 
 if __name__ == "__main__":

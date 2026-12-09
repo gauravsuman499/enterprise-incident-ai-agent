@@ -38,21 +38,33 @@ class InvestigationState(BaseModel):
     # ------------------------------------------------------------------
 
     incident_id: str
+
     incident_description: str
 
-    incident_severity: IncidentSeverity = IncidentSeverity.P3
+    incident_severity: IncidentSeverity = (
+        IncidentSeverity.P3
+    )
 
     # ------------------------------------------------------------------
     # Evidence Collected
     # ------------------------------------------------------------------
 
-    log_findings: List[str] = Field(default_factory=list)
+    log_findings: List[str] = Field(
+        default_factory=list
+    )
 
-    metric_findings: List[str] = Field(default_factory=list)
+    metric_findings: List[str] = Field(
+        default_factory=list
+    )
 
-    runbook_findings: List[str] = Field(default_factory=list)
+    runbook_findings: List[str] = Field(
+        default_factory=list
+    )
 
-    historical_incident_findings: List[str] = Field(default_factory=list)
+    historical_incident_findings: List[str] = (
+        Field(default_factory=list)
+    )
+
     historical_incident_summary: str = ""
 
     # ------------------------------------------------------------------
@@ -69,12 +81,34 @@ class InvestigationState(BaseModel):
     # Decision Support
     # ------------------------------------------------------------------
 
-    recommendations: List[str] = Field(default_factory=list)
+    recommendations: List[str] = Field(
+        default_factory=list
+    )
 
     recommendation_rationale: str = ""
 
     # ------------------------------------------------------------------
-    # Validation
+    # Evidence Validation
+    # ------------------------------------------------------------------
+
+    evidence_validation_status: bool = (
+        False
+    )
+
+    evidence_validation_notes: str = ""
+
+    # ------------------------------------------------------------------
+    # Confidence Validation
+    # ------------------------------------------------------------------
+
+    confidence_validation_status: bool = (
+        False
+    )
+
+    confidence_validation_notes: str = ""
+
+    # ------------------------------------------------------------------
+    # Overall Validation
     # ------------------------------------------------------------------
 
     validation_status: bool = False
@@ -85,6 +119,10 @@ class InvestigationState(BaseModel):
     # Workflow Metadata
     # ------------------------------------------------------------------
 
-    workflow_status: WorkflowStatus = WorkflowStatus.NEW
+    workflow_status: WorkflowStatus = (
+        WorkflowStatus.NEW
+    )
 
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(
+        default_factory=datetime.utcnow
+    )
