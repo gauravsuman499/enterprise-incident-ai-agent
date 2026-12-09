@@ -6,52 +6,78 @@ from models.investigation_state import (
 def evidence_guardrail(
     state: InvestigationState,
 ) -> InvestigationState:
-    """
-    Validate that the inferred
-    root cause is supported by
-    retrieved evidence.
-    """
 
-    root_cause = (
-        state.root_cause_hypothesis.lower()
-    )
+    validation_errors = []
 
-    evidence_text = (
-        state.incident_description
-        + " "
-        + " ".join(
-            state.log_findings
+    if len(state.log_findings) == 0:
+
+        validation_errors.append(
+            "No log evidence found."
         )
-        + " "
-        + state.investigation_summary
-    ).lower()
 
-    supported = False
+    if len(state.metric_findings) == 0:
 
-    keywords = root_cause.split()
+        validation_errors.append(
+            "No metric evidence found."
+        )
 
-    for keyword in keywords:
+    if (
+        len(
+            state.historical_incident_findings
+        )
+        == 0
+    ):
 
-        if keyword in evidence_text:
+        validation_errors.append(
+            "No historical incidents retrieved."
+        )
 
-            supported = True
-            break
+    if validation_errors:
 
-    state.validation_status = (
-        supported
-    )
+        state.evidence_validation_status = (
+            False
+        )
 
-    if supported:
-
-        state.validation_notes = (
-            "Evidence validation passed."
+        state.evidence_validation_notes = (
+            " | ".join(
+                validation_errors
+            )
         )
 
     else:
 
-        state.validation_notes = (
-            "Root cause not supported "
-            "by available evidence."
+        state.evidence_validation_status = (
+            True
         )
+
+        state.evidence_validation_notes = (
+            "Evidence validation passed."
+        )
+
+    print(
+        "\n=== EVIDENCE GUARDRAIL ==="
+    )
+
+    print(
+        "Logs:",
+        len(state.log_findings)
+    )
+
+    print(
+        "Metrics:",
+        len(state.metric_findings)
+    )
+
+    print(
+        "Historical Incidents:",
+        len(
+            state.historical_incident_findings
+        )
+    )
+
+    print(
+        "Validation:",
+        state.evidence_validation_notes
+    )
 
     return state
